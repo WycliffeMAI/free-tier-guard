@@ -1,0 +1,47 @@
+# A CI workflow tuned to use as few free-tier minutes as possible.
+# Copy to .github/workflows/ci.yml and adjust the build/test commands.
+name: CI
+
+on:
+  push:
+    branches: [main]            # PR branches are covered by pull_request below, so they run once, not twice
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '**/*.png'
+      - '**/*.jpg'
+      - '**/*.svg'
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  workflow_dispatch: {}         # lets you run it by hand when needed
+
+# A new push to the same branch cancels the run still in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest      # cheapest hosted runner; avoid macOS (~10x) and Windows (~1.7x)
+    timeout-minutes: 10         # stops a hung job from burning up to 6 hours
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm            # reuses downloaded packages between runs
+      - run: npm ci
+      - run: npm test --if-present
+      - run: npm run build --if-present
+
+# If you need an artifact, keep it small and short-lived (500 MB total on Free):
+#      - uses: actions/upload-artifact@v4
+#        with:
+#          name: build
+#          path: dist/
+#          retention-days: 3
