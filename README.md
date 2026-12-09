@@ -21,7 +21,7 @@ for a day after 100. This skill teaches the agent to:
 **Claude Code (personal, all projects):**
 
 ```bash
-git clone https://github.com/<you>/free-tier-guard ~/.claude/skills/free-tier-guard
+git clone https://github.com/WycliffeMAI/free-tier-guard ~/.claude/skills/free-tier-guard
 ```
 
 **Claude Code (one project):** copy the folder to `.claude/skills/free-tier-guard/`
